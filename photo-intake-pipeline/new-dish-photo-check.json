@@ -1,0 +1,564 @@
+﻿{
+  "id": "WhuBlcK185xbMUXP",
+  "name": "New dish photo check",
+  "active": false,
+  "isArchived": false,
+  "versionId": "9f2c5a4e-d1eb-4b21-a45b-6e07681bec5d",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "nodeCount": 13,
+  "createdAt": "2026-10-25T07:52:28.557Z",
+  "updatedAt": "2026-10-25T07:52:52.554Z",
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "tags": [],
+  "parentFolderId": null,
+  "scopes": [
+    "execution:delete",
+    "execution:list",
+    "execution:read",
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "Dish photo form": {
+      "main": [
+        [
+          {
+            "node": "Validate Name and Price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Name and Price": {
+      "main": [
+        [
+          {
+            "node": "Error Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Photo Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Photo Ready": {
+      "main": [
+        [
+          {
+            "node": "Flag for Photo Visit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Photo Ready Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flag for Photo Visit": {
+      "main": [
+        [
+          {
+            "node": "Append to Sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append to Sheet1": {
+      "main": [
+        [
+          {
+            "node": "Read Waiting Dishes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Waiting Dishes": {
+      "main": [
+        [
+          {
+            "node": "Photo Needed Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "67f565c3-044e-4edb-ad17-ee31b72f46ba",
+      "name": "Dish photo form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        100,
+        300
+      ],
+      "parameters": {
+        "formTitle": "New dish photo check",
+        "formDescription": "Cafe manager entry for new menu dish",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Dish name",
+              "fieldName": "dishName",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Menu section",
+              "fieldName": "menuSection",
+              "fieldType": "text",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Price",
+              "fieldName": "price",
+              "fieldType": "number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Place to list",
+              "fieldName": "place",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Zomato"
+                  },
+                  {
+                    "option": "Swiggy"
+                  },
+                  {
+                    "option": "Instagram"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Is photo ready?",
+              "fieldName": "photoReady",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Yes"
+                  },
+                  {
+                    "option": "No"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "cc1dc3cd-ef6d-4d0b-84ca-fa6f447c4439"
+    },
+    {
+      "id": "1e241377-df43-4e19-b359-0df9c6d712c2",
+      "name": "Validate Name and Price",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        340,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.dishName }}",
+              "operator": {
+                "type": "string",
+                "operation": "empty"
+              }
+            },
+            {
+              "leftValue": "={{ $json.price }}",
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              },
+              "rightValue": 0
+            }
+          ],
+          "combinator": "or"
+        }
+      }
+    },
+    {
+      "id": "bc1d5896-7703-41b4-82d0-c1ea5db1cdaa",
+      "name": "Error Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        600,
+        100
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "error-msg",
+              "name": "error",
+              "value": "Validation failed: Dish name cannot be blank and price must be greater than zero.",
+              "type": "string"
+            },
+            {
+              "id": "status",
+              "name": "status",
+              "value": "error",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ece6eede-3402-4438-9078-37c2c8b29fd0",
+      "name": "Check Photo Ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        600,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.photoReady }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "rightValue": "No"
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "841282c1-8d3f-4216-a5a6-8ec1573d9447",
+      "name": "Flag for Photo Visit",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        860,
+        420
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dish-name",
+              "name": "dishName",
+              "value": "={{ $json.dishName }}",
+              "type": "string"
+            },
+            {
+              "id": "menu-section",
+              "name": "menuSection",
+              "value": "={{ $json.menuSection }}",
+              "type": "string"
+            },
+            {
+              "id": "price",
+              "name": "price",
+              "value": "={{ $json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "place",
+              "name": "place",
+              "value": "={{ $json.place }}",
+              "type": "string"
+            },
+            {
+              "id": "photo-ready",
+              "name": "photoReady",
+              "value": "={{ $json.photoReady }}",
+              "type": "string"
+            },
+            {
+              "id": "photo-visit",
+              "name": "photoVisit",
+              "value": "Flagged for photo visit",
+              "type": "string"
+            },
+            {
+              "id": "submitted-at",
+              "name": "submittedAt",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "20b773a4-1cef-4ac5-8eda-2ee832e01899",
+      "name": "Append to Sheet1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1120,
+        420
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1V4Cl04DIqxHsqeZQpJb8BeXrXLlpOQl2PzuVzaE36xw",
+          "cachedResultName": "My Automation"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultName": "Sheet 1"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "schema": []
+        },
+        "options": {
+          "useAppend": true
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "id": "567a1536-5196-4579-a9f2-c545a083269d",
+      "name": "Read Waiting Dishes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1380,
+        420
+      ],
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1V4Cl04DIqxHsqeZQpJb8BeXrXLlpOQl2PzuVzaE36xw",
+          "cachedResultName": "My Automation"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultName": "Sheet 1"
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "id": "3bec6dde-5006-4cea-9cf0-b95877a4e171",
+      "name": "Photo Needed Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1640,
+        420
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "status",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "message",
+              "name": "message",
+              "value": "Dish added and flagged for photo visit.",
+              "type": "string"
+            },
+            {
+              "id": "waiting-dishes",
+              "name": "dishesWaitingForPhoto",
+              "value": "={{ $(\"Read Waiting Dishes\").all().filter(i => (i.json.photoReady === \"No\" || i.json.photoVisit === \"Flagged for photo visit\") && i.json.dishName).map(i => i.json.dishName).join(\", \") || \"None\" }}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "c5def8d3-19e1-404a-852b-5c11dbf97adb",
+      "name": "Photo Ready Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        860,
+        640
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "status",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "message",
+              "name": "message",
+              "value": "Dish logged with photo ready. No photo visit needed.",
+              "type": "string"
+            },
+            {
+              "id": "dishName",
+              "name": "dishName",
+              "value": "={{ $json.dishName }}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "06249a71-0da9-4d38-b816-ba5a51446c44",
+      "name": "Sticky Note 64a55f92",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        100,
+        60
+      ],
+      "parameters": {
+        "content": "## 1. Dish Intake Form\nCafe manager enters dish details and photo readiness.\nForm responds from the last node in each branch.",
+        "width": 440,
+        "height": 160
+      }
+    },
+    {
+      "id": "296d9687-2249-456e-8a73-6c46f8f271a6",
+      "name": "Sticky Note c9650237",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        580,
+        -90
+      ],
+      "parameters": {
+        "content": "## Visible Error Branch\nChecks if name is empty or price is 0.\nRoutes invalid submissions here with clear error message.",
+        "width": 320,
+        "height": 160
+      }
+    },
+    {
+      "id": "516c6915-bcb5-4f69-ad69-034de0533adf",
+      "name": "Sticky Note 0dc12b40",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        980,
+        240
+      ],
+      "parameters": {
+        "content": "## 2. No Photo Branch: Sheet Logging & Waiting List\nFlags the dish for a photo visit, appends row with Map Automatically,\nthen reads the sheet to list all dishes waiting for photos.",
+        "width": 840,
+        "height": 140
+      }
+    },
+    {
+      "id": "9f7e8649-8899-4c09-8c2c-b1b9d6e8a9db",
+      "name": "Sticky Note 970ac8b2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        860,
+        780
+      ],
+      "parameters": {
+        "content": "## 3. Photo Ready Branch\nPhoto is already taken. Returns instant confirmation.",
+        "width": 340,
+        "height": 140
+      }
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": null,
+  "meta": {
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp"
+  }
+}

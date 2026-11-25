@@ -1,0 +1,102 @@
+﻿{
+  "id": "0LmL67c3Kde72eIg",
+  "name": "My workflow 4",
+  "active": false,
+  "isArchived": false,
+  "versionId": "c8348f54-f01c-40e2-8462-63ca70fed65a",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "nodeCount": 2,
+  "createdAt": "2026-10-19T06:21:22.367Z",
+  "updatedAt": "2026-10-19T07:02:34.948Z",
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "tags": [],
+  "parentFolderId": null,
+  "scopes": [
+    "execution:delete",
+    "execution:list",
+    "execution:read",
+    "execution:reveal",
+    "workflow:create",
+    "workflow:delete",
+    "workflow:disableRedaction",
+    "workflow:enableRedaction",
+    "workflow:execute",
+    "workflow:execute-chat",
+    "workflow:export",
+    "workflow:import",
+    "workflow:list",
+    "workflow:move",
+    "workflow:publish",
+    "workflow:read",
+    "workflow:share",
+    "workflow:unpublish",
+    "workflow:unshare",
+    "workflow:update"
+  ],
+  "canExecute": true,
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "contact us",
+        "formDescription": "youll get what you want withing 2 days",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0d11b92c-1373-4d8f-81b9-e56cc68d06cd",
+      "name": "On form submission",
+      "webhookId": "f2a2ca87-6e33-4a85-b371-789bfa8437f9"
+    },
+    {
+      "parameters": {
+        "sendTo": "recipient@example.com",
+        "subject": "test",
+        "emailType": "text",
+        "message": "Someone filled in your form. Name: {{ $json.Name }}. Email: {{ $json.Email }}.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "84c7b11d-2517-4549-89bf-2b776b741c16",
+      "name": "Send a message",
+      "webhookId": "e13c29d6-2d83-4574-888b-18d2776d325a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YMT3s3cAwpneDZ8F",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "nodeGroups": [],
+  "activeVersion": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
