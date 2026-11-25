@@ -1,4 +1,4 @@
-# n8n AI Chatbots & Cafe Automations
+﻿# n8n AI Chatbots & Cafe Automations
 
 [![n8n](https://img.shields.io/badge/n8n-Cloud_Workflows-EA4B71?style=flat&logo=n8n&logoColor=white)](https://n8n.io/)
 [![Gemini AI](https://img.shields.io/badge/LLM-Gemini_3.5_Flash_Lite-4285F4?style=flat&logo=google&logoColor=white)](https://ai.google.dev/)
@@ -37,8 +37,8 @@ A collection of **n8n AI chatbots and business workflow automations** built to a
 
 ## Related Repository
 
-* **Menu Photo Board (Next.js + Supabase App):** [onfroy69/menu-photo-board](https://github.com/onfroy69/menu-photo-board)
-* **PlateAndPost Platform:** [onfroy69/PlateAndPost](https://github.com/onfroy69/PlateAndPost)
+* **Menu Photo Board (Next.js + Supabase App):** [karthikkarka/menu-photo-board](https://github.com/karthikkarka/menu-photo-board)
+* **PlateAndPost Platform:** [karthikkarka/PlateAndPost](https://github.com/karthikkarka/PlateAndPost)
 
 ---
 
