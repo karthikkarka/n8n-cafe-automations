@@ -85,7 +85,7 @@
           "title": "ClickBites",
           "subtitle": "Food photos, posters and short video ads for your cafe on Zomato, Swiggy and Instagram",
           "inputPlaceholder": "Type your question..",
-          "responseMode": "streaming"
+          "responseMode": "lastNode"
         }
       },
       "id": "b01c642f-a359-4299-998b-fabd42328209",
@@ -115,7 +115,7 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-3.5-flash-lite",
+        "modelName": "models/gemini-2.5-flash",
         "options": {}
       },
       "id": "7c850a0c-4250-4e09-8538-9a241dbf40eb",

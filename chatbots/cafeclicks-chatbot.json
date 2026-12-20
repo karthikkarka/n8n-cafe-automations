@@ -99,7 +99,7 @@
         "options": {
           "title": "CafeClicks",
           "subtitle": "Food photos, reels, and menu visuals for Indian cafes on Zomato, Swiggy, and Instagram.",
-          "responseMode": "streaming"
+          "responseMode": "lastNode"
         }
       },
       "webhookId": "8c71dabe-1904-4ffb-a941-1ae051050e94"
@@ -130,7 +130,7 @@
         336
       ],
       "parameters": {
-        "modelName": "models/gemini-3.5-flash-lite"
+        "modelName": "models/gemini-2.5-flash"
       }
     },
     {
