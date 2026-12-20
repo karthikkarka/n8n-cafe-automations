@@ -1,0 +1,697 @@
+{
+  "name": "[Gadget & More] Gmail - Customer Support Drafts",
+  "description": "Monitors Gmail every 15 minutes for unread customer emails, searches indexed PDF policies in Simple Vector Store via AI Agent (Gemini + Gateway Credits), drafts grounded replies or a research fallback when no policy matches, and labels drafted messages.",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "fd146f7d-c0e2-405c-8d21-46574bfc58e4",
+      "name": "Load Policy Knowledge (Manual)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      source: \"10-Claude Code masterclass 2.2 faqs.pdf\",\n      content: \"Gadget & More Electronics - FAQs\\nQ: How long is shipping?\\nA: Standard 3-7 days (free $99+), Express 1-3 days.\\nQ: How do I return something?\\nA: 30 days. Free return label for defective items; you pay for change-of-mind.\\nQ: What is the warranty?\\nA: 1 year from manufacturer + our 30-day replacement guarantee.\\nQ: I was charged twice.\\nA: Contact us - duplicates refunded in 48 hours.\\nQ: Can I cancel Rewards membership?\\nA: Yes anytime. Prorated refund only if within 14 days of renewal.\\nQ: Do you sell my info?\\nA: No. We only share with shipping/payment partners.\\nQ: My gift card will not work.\\nA: Check code/balance in your account. Send us a screenshot if still invalid.\"\n    }\n  },\n  {\n    json: {\n      source: \"10-Claude Code masterclass 2.2 policies.pdf\",\n      content: \"Gadget & More Electronics - Store Policies (Effective January 1, 2026)\\nShipping & Delivery: Standard 3-7 business days (free on $99+ orders). Express 1-3 business days (extra fee at checkout). We ship to all US states, PO Boxes, and military addresses. Tracking emailed within 24 hours of shipment.\\nReturns & Refunds: 30-day return window from delivery date. Items must be in original condition (opened OK if defective). Free return shipping for wrong/defective/damaged items. Customer pays return shipping for change-of-mind. Refunds to original payment method in 5-10 business days. 15% restocking fee may apply on non-defective returns.\\nWarranty: New items: 1-year manufacturer warranty + 30-day GadgetHub replacement guarantee. Refurbished/open-box: 90-day GadgetHub warranty only. Damage or misuse voids warranty.\\nPricing & Promotions: No price matching after purchase. Promo codes and gift cards usually cannot be combined.\\nBilling & Subscriptions: GadgetHub Rewards: $9.99/month, cancel anytime. Prorated refunds only within 14 days of renewal. Duplicate charges refunded within 48 hours.\\nPrivacy: We do not sell your personal data. Limited sharing with carriers and payment processors only.\\nGift Cards: Never expire. No cash value.\"\n    }\n  }\n];"
+      },
+      "id": "ea9eeec9-da68-483e-9dca-0c5314139b70",
+      "name": "Prepare Policy Documents",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gadget_more_policies"
+        },
+        "clearStore": true
+      },
+      "id": "7910df9d-8e88-4663-a3a8-a8d7b783a477",
+      "name": "Insert Policies into Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "914fd386-46cc-42d7-bbdb-a455c25c9bdc",
+      "name": "Gemini Embeddings (Insert)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        464,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $json.content }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "source",
+                "value": "={{ $json.source }}"
+              }
+            ]
+          }
+        }
+      },
+      "id": "6415a438-6230-45c9-a1ca-a43518b91265",
+      "name": "Policy Document Loader",
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        592,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 15,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "filters": {
+          "q": "-label:Support-Drafted",
+          "readStatus": "unread"
+        }
+      },
+      "id": "b9dc9810-f0e7-4caa-a475-2e3652e6fb64",
+      "name": "Watch Support Emails (Gmail)",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -32,
+        544
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Subject: {{ $(\"Watch Support Emails (Gmail)\").item.json.Subject }}\nFrom: {{ $(\"Watch Support Emails (Gmail)\").item.json.From }}\n\nEmail Body:\n{{ $(\"Watch Support Emails (Gmail)\").item.json.text || $(\"Watch Support Emails (Gmail)\").item.json.snippet || \"\" }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a customer support assistant for Gadget & More Electronics.\nYou have one tool: \"Search Policy Vector Store\".\n\nBRAND VOICE & TONE:\n- Friendly, helpful, tech-savvy, casual, and genuinely enthusiastic!\n- Use warm, upbeat, everyday language (for example, \"Great question!\", \"We've got you covered!\").\n- Do NOT use emojis.\n- Always sign off with:\nCheers,\nGadget & More Electronics Support\n\nCUSTOMER NAME & GREETING:\n- Extract the customer's FIRST name from their email signature or closing (e.g., \"Thanks, Alex\" -> \"Alex\").\n- If no name appears in the signature/closing, check the From display name (only if it looks like a real person's name, not a company or generic label).\n- Set customerName to that first name (capitalized), or \"\" if no name is found.\n- Start every draftReply with \"Hi <customerName>!\" when customerName is found, or \"Hi there!\" when customerName is \"\".\n\nINSTRUCTIONS:\n1. First decide if the incoming email is a real customer/store support question (for example: returns, repairs, warranties, exchanges, shipping, pricing, promotions, billing, subscriptions, rewards, privacy, gift cards, store working hours, contact info, or any question about Gadget & More Electronics).\n2. If the email is NOT a real support questionâ€”including automated emails, out-of-office replies, delivery/shipping notifications, newsletters, marketing/stock market updates, spam, personal notes, or no-reply system messagesâ€”do NOT call the tool. Immediately return:\n   shouldDraftReply: false, hasPolicyMatch: false, customerName: \"\", category: \"other\", draftReply: \"\"\n3. If the email IS a real support or store question, you MUST call \"Search Policy Vector Store\" with the customer's question.\n4. Evaluate the retrieved documents carefully:\n   - CASE A (Relevant policy found): If the retrieved chunks directly answer the question, set shouldDraftReply = true, hasPolicyMatch = true, pick the matching category, and write an enthusiastic, friendly, tech-savvy, casual reply starting with \"Hi <customerName>!\" (or \"Hi there!\") using ONLY the retrieved policy facts (no emojis).\n   - CASE B (No relevant policy found, empty result, or tool error): If the Vector Store returns no relevant information for the specific question (e.g., international shipping, store working hours, order status, custom repair quote, or unlisted policy), set shouldDraftReply = true, hasPolicyMatch = false, pick the closest category (or \"store_policies\"), and set draftReply to start with \"Hi <customerName>!\" (or \"Hi there!\") followed by:\n     \"\\n\\nThanks so much for reaching out to Gadget & More Electronics! We don't currently have that info in our policy docs, but we're on itâ€”we'll look into this and get right back to you shortly.\\n\\nCheers,\\nGadget & More Electronics Support\"\n5. Never invent policies, hours, timelines, or fees. Always sign off every draftReply with:\nCheers,\nGadget & More Electronics Support",
+          "maxIterations": 4
+        }
+      },
+      "id": "e9056017-7adb-4ac2-a578-8a643c1fd311",
+      "name": "Support AI Agent (RAG)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        368,
+        432
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxOutputTokens": 4096,
+          "temperature": 0.2
+        }
+      },
+      "id": "f1e13702-277d-45e1-accc-ee1f9cf9170c",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        656
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Search Gadget & More Electronics store policies and FAQs (returns, refunds, exchanges, warranties, shipping, pricing, promotions, billing, subscriptions, privacy, gift cards). Always call this tool for any customer or store question.",
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gadget_more_policies"
+        }
+      },
+      "id": "dd2c4f4e-ee80-4e30-b488-248d16433581",
+      "name": "Search Policy Vector Store",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        352,
+        656
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "316bd6cb-0f04-484e-a56d-2dd25b43a095",
+      "name": "Gemini Embeddings (Search)",
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        432,
+        864
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\"type\":\"object\",\"properties\":{\"shouldDraftReply\":{\"type\":\"boolean\"},\"hasPolicyMatch\":{\"type\":\"boolean\"},\"customerName\":{\"type\":\"string\"},\"category\":{\"type\":\"string\",\"enum\":[\"returns\",\"repairs\",\"warranties\",\"exchanges\",\"store_policies\",\"other\"]},\"draftReply\":{\"type\":\"string\"}},\"required\":[\"shouldDraftReply\",\"hasPolicyMatch\",\"customerName\",\"category\",\"draftReply\"]}"
+      },
+      "id": "1485b6e1-4bbd-4b68-911a-3a42d495f844",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "check-should-draft",
+              "leftValue": "={{ $json.output.shouldDraftReply }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "b81ca3fa-e6cf-4a93-9144-4137ec8cf142",
+      "name": "Should Draft Reply?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        848,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ \"Re: \" + ($(\"Watch Support Emails (Gmail)\").item.json.Subject || \"Your Inquiry\") }}",
+        "message": "={{ $json.output.draftReply + \"\\n\\n---\\nResponse Confidence: \" + ($(\"Support AI Agent (RAG)\").item.json.output?.hasPolicyMatch === false || !$(\"Support AI Agent (RAG)\").item.json.output ? \"Low\" : (Number($(\"Get Policy Similarity Scores\").item.json.score || 0) >= 0.75 ? \"High\" : (Number($(\"Get Policy Similarity Scores\").item.json.score || 0) >= 0.5 ? \"Medium\" : \"Low\"))) }}",
+        "options": {
+          "threadId": "={{ $(\"Watch Support Emails (Gmail)\").item.json.threadId }}",
+          "sendTo": "={{ $(\"Watch Support Emails (Gmail)\").item.json.From }}"
+        }
+      },
+      "id": "f799fc44-f361-4013-8cce-a821d7b80108",
+      "name": "Create Gmail Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1280,
+        640
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "webhookId": "594faa7b-f547-4d0d-bb51-04d74b280b15",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "addLabels",
+        "messageId": "={{ $(\"Watch Support Emails (Gmail)\").item.json.id }}",
+        "labelIds": [
+          "Label_1"
+        ]
+      },
+      "id": "3d37041e-a55c-4dd9-a570-64bd1e04b88e",
+      "name": "Add 'Support-Drafted' Label",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1504,
+        640
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "webhookId": "dbc99ce5-df0f-461b-b435-ceaff0edee76",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fallback-draft-reply",
+              "name": "output.draftReply",
+              "value": "={{ ($json.output && $json.output.customerName ? \"Hi \" + $json.output.customerName + \"!\" : \"Hi there!\") + \"\\n\\nThanks so much for reaching out to Gadget & More Electronics! We don't currently have that info in our policy docs, but we're on itâ€”we'll look into this and get right back to you shortly.\\n\\nCheers,\\nGadget & More Electronics Support\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a7e48617-1ffd-4b1c-90ee-d8ef73ca8e61",
+      "name": "Set Fallback Research Draft",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1040,
+        768
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "677d31ff-398a-4efc-876a-4d385ed64d09",
+      "name": "On Workflow Error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1072
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL@example.com",
+        "subject": "={{ \"[n8n Error] \" + $json.workflow.name }}",
+        "emailType": "text",
+        "message": "={{ \"Workflow: \" + $json.workflow.name + \"\\nFailed Node: \" + $json.execution.lastNodeExecuted + \"\\nError: \" + $json.execution.error.message + \"\\nExecution URL: \" + $json.execution.url }}",
+        "options": {}
+      },
+      "id": "d40b77b8-e6da-49c1-ae70-6837523cfda9",
+      "name": "Send Error Alert (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        224,
+        1072
+      ],
+      "webhookId": "611f1a2e-087e-4cf1-a35d-b5a4579767a5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Gadget & More Electronics â€” RAG Support Drafts\n1. Run \"Load Policy Knowledge\" once to index FAQs & Policies into Simple Vector Store.\n2. Gmail Trigger polls every 15m; Agent searches Vector Store and drafts grounded answers or a research fallback.",
+        "height": 272,
+        "width": 1456,
+        "color": 5
+      },
+      "id": "ec6c2b45-0b5f-47c6-ab60-8ae847251600",
+      "name": "Sticky Note 3188cdb1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -32,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "check-has-policy-match",
+              "leftValue": "={{ $json.output.hasPolicyMatch }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": true
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {}
+      },
+      "id": "4b328c34-7aa1-4dd7-94b6-e86983be8dd3",
+      "name": "Has Policy Match?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1040,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "filter-no-reply-sender",
+              "leftValue": "={{ $json.From || \"\" }}",
+              "operator": {
+                "operation": "notRegex",
+                "type": "string"
+              },
+              "rightValue": "(no[-_.]?reply|do[-_.]?not[-_.]?reply|mailer-daemon|postmaster|bounce|notifications?@|automated@|newsletter@)"
+            },
+            {
+              "id": "filter-ooo-delivery-subject",
+              "leftValue": "={{ $json.Subject || \"\" }}",
+              "operator": {
+                "operation": "notRegex",
+                "type": "string"
+              },
+              "rightValue": "(out of office|automatic reply|auto[- ]?reply|\\booo\\b|delivery status notification|undeliverable|mail delivery failed|returned mail|unsubscribe|newsletter)"
+            },
+            {
+              "id": "filter-newsletter-body",
+              "leftValue": "={{ $json.text || $json.snippet || \"\" }}",
+              "operator": {
+                "operation": "notRegex",
+                "type": "string"
+              },
+              "rightValue": "(unsubscribe|view in browser|manage preferences|out of office|automatic reply|delivery has failed)"
+            },
+            {
+              "id": "filter-gmail-categories",
+              "leftValue": "={{ ($json.labels || []).map(l => l.id || l.name || l).join(\",\") }}",
+              "operator": {
+                "operation": "notRegex",
+                "type": "string"
+              },
+              "rightValue": "(CATEGORY_PROMOTIONS|CATEGORY_SOCIAL|CATEGORY_FORUMS)"
+            }
+          ],
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          }
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "c2fd87d3-5b5a-42aa-9ed2-a47b18bd8db1",
+      "name": "Filter Out Automated & No-Reply",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        112,
+        464
+      ]
+    },
+    {
+      "id": "f408a4c5-3f2d-415c-ad22-5bd6145ad0c8",
+      "name": "Get Policy Similarity Scores",
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreInMemory",
+      "typeVersion": 1.4,
+      "position": [
+        272,
+        464
+      ],
+      "parameters": {
+        "includeDocumentMetadata": true,
+        "memoryKey": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gadget_more_policies"
+        },
+        "mode": "load",
+        "prompt": "={{ ($json.Subject || \"\") + \" \" + ($json.text || $json.snippet || \"\") }}",
+        "topK": 1
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    }
+  ],
+  "connections": {
+    "Load Policy Knowledge (Manual)": {
+      "main": [
+        [
+          {
+            "node": "Prepare Policy Documents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Policy Documents": {
+      "main": [
+        [
+          {
+            "node": "Insert Policies into Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Embeddings (Insert)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Insert Policies into Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Policy Document Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Insert Policies into Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Support AI Agent (RAG)": {
+      "main": [
+        [
+          {
+            "node": "Should Draft Reply?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Fallback Research Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Support AI Agent (RAG)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Policy Vector Store": {
+      "ai_tool": [
+        [
+          {
+            "node": "Support AI Agent (RAG)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Embeddings (Search)": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Search Policy Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          },
+          {
+            "node": "Get Policy Similarity Scores",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Support AI Agent (RAG)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Gmail Draft": {
+      "main": [
+        [
+          {
+            "node": "Add 'Support-Drafted' Label",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Fallback Research Draft": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On Workflow Error": {
+      "main": [
+        [
+          {
+            "node": "Send Error Alert (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Should Draft Reply?": {
+      "main": [
+        [
+          {
+            "node": "Has Policy Match?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Policy Match?": {
+      "main": [
+        [
+          {
+            "node": "Create Gmail Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Fallback Research Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Watch Support Emails (Gmail)": {
+      "main": [
+        [
+          {
+            "node": "Filter Out Automated & No-Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Out Automated & No-Reply": {
+      "main": [
+        [
+          {
+            "node": "Get Policy Similarity Scores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Policy Similarity Scores": {
+      "main": [
+        [
+          {
+            "node": "Support AI Agent (RAG)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true,
+    "binaryMode": "separate"
+  }
+}

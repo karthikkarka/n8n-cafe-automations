@@ -1,6 +1,6 @@
-# Subsection 1: ClickBites & CafeClicks AI Front-Desk Chatbots
+# Subsection 1: CafeClicks AI Front-Desk Chatbot
 
-Two sample brand configurations (*ClickBites* and *CafeClicks*) built on the same reusable **n8n LangChain AI Agent** architecture to answer cafe owner questions about menu photography, posters, Reels, and delivery platform visuals.
+A reusable **n8n LangChain AI Agent** front-desk chatbot configured for *CafeClicks* to answer cafe owner questions about menu photography, posters, Reels, and delivery platform visuals.
 
 > **Sample Configuration:** All brand names, phone numbers, emails, and pricing (`Rs 15,000 setup + Rs 3,000/month`) are sample demo values.
 
@@ -8,21 +8,19 @@ Two sample brand configurations (*ClickBites* and *CafeClicks*) built on the sam
 
 ```mermaid
 flowchart LR
-    A["Chat Trigger\n(Public Webhook / Streaming)"] --> B["AI Agent\n(20-FAQ System Prompt)"]
-    C["Google Gemini\n(gemini-3.5-flash-lite)"] -.-> B
-    D["Simple Memory\n(10-Message Window)"] -.-> B
-    B --> E["Plain-Text Reply\n(2-3 Sentences, No Markdown)"]
+    A["Chat Trigger\n(Public Hosted Chat, lastNode)"] --> B["AI Agent\n(20-FAQ System Prompt)"]
+    C["Google Gemini\n(gemini-2.5-flash)"] -.-> B
+    D["Simple Memory\n(5-Message Window)"] -.-> B
+    B --> E["Plain-Text Reply\n(2-3 Sentences)"]
 ```
 
-## Variants Included
+## Workflow Included
 
-| Variant | File | Workflow ID | Response Mode | Key Highlight |
+| Name | File | Workflow ID | Response Mode | Key Highlight |
 | :--- | :--- | :--- | :--- | :--- |
-| **ClickBites Chatbot** | [`clickbites-chatbot.json`](./clickbites-chatbot.json) | `sskhu27F7U6RQUJ0` | Streaming | Strict plain-text guardrail (2–3 sentences, zero markdown/asterisks) |
-| **CafeClicks Chatbot** | [`cafeclicks-chatbot.json`](./cafeclicks-chatbot.json) | `41mPufEMbcowN2vS` | Streaming | Branded streaming chat UI + lead-capture prompt |
+| **CafeClicks Chatbot** | [`cafeclicks-chatbot.json`](./cafeclicks-chatbot.json) | `41mPufEMbcowN2vS` | `lastNode` | Branded hosted chat UI + 20-FAQ prompt + lead-capture fallback |
 
-## Current n8n Cloud Links (Draft)
-* **ClickBites Chatbot:** [Open Workflow](https://karthik069.app.n8n.cloud/workflow/sskhu27F7U6RQUJ0)
+## Current n8n Cloud Link (Draft)
 * **CafeClicks Chatbot:** [Open Workflow](https://karthik069.app.n8n.cloud/workflow/41mPufEMbcowN2vS)
 
-> **Note:** Both workflows use `models/gemini-3.5-flash-lite` via **n8n Gateway Credits** (no API key stored in JSON) and are currently saved as drafts ready to publish.
+> **Note:** Uses `models/gemini-2.5-flash` via **n8n Gateway Credits** (no API key stored in JSON) and is saved as a draft ready to publish.
