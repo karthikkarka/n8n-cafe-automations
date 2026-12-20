@@ -41,7 +41,7 @@ A focused collection of **3 n8n cafe workflows** built to automate front-desk cu
 * **Gadget & More Support RAG Drafts:** [karthikkarka/gadget-more-support-rag-drafts](https://github.com/karthikkarka/gadget-more-support-rag-drafts)
 * **Menu Photo Board (Next.js + Supabase App):** [karthikkarka/menu-photo-board](https://github.com/karthikkarka/menu-photo-board)
 * **PlateAndPost Platform:** [karthikkarka/PlateAndPost](https://github.com/karthikkarka/PlateAndPost)
-* **AI Automation Developer Portfolio:** [karthikkarka/ai-automation-developer-portfolio](https://github.com/karthikkarka/ai-automation-developer-portfolio)
+* **AI Solution Engineering Portfolio:** [karthikkarka/ai-solution-engineering-portfolio](https://github.com/karthikkarka/ai-solution-engineering-portfolio)
 
 ---
 
