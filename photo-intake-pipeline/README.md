@@ -16,5 +16,6 @@ flowchart TD
     D -- "Yes" --> I["Instant Photo-Ready Confirmation"]
 ```
 
-## File
+## File & Current n8n Cloud Link (Draft)
 * [`new-dish-photo-check.json`](./new-dish-photo-check.json) — Exported 13-node n8n workflow (sanitized credential placeholder).
+* **Workflow ID:** `z3OC8IsgnxKc9alh` — [Open Workflow](https://karthik069.app.n8n.cloud/workflow/z3OC8IsgnxKc9alh) (Draft)

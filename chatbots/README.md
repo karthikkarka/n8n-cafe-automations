@@ -16,7 +16,13 @@ flowchart LR
 
 ## Variants Included
 
-| Variant | File | Response Mode | Key Highlight |
-| :--- | :--- | :--- | :--- |
-| **ClickBites Chatbot** | [`clickbites-chatbot.json`](./clickbites-chatbot.json) | Standard | Strict plain-text guardrail (2–3 sentences, zero markdown/asterisks) |
-| **CafeClicks Chatbot** | [`cafeclicks-chatbot.json`](./cafeclicks-chatbot.json) | Streaming | Branded streaming chat UI + lead-capture prompt |
+| Variant | File | Workflow ID | Response Mode | Key Highlight |
+| :--- | :--- | :--- | :--- | :--- |
+| **ClickBites Chatbot** | [`clickbites-chatbot.json`](./clickbites-chatbot.json) | `sskhu27F7U6RQUJ0` | Streaming | Strict plain-text guardrail (2–3 sentences, zero markdown/asterisks) |
+| **CafeClicks Chatbot** | [`cafeclicks-chatbot.json`](./cafeclicks-chatbot.json) | `41mPufEMbcowN2vS` | Streaming | Branded streaming chat UI + lead-capture prompt |
+
+## Current n8n Cloud Links (Draft)
+* **ClickBites Chatbot:** [Open Workflow](https://karthik069.app.n8n.cloud/workflow/sskhu27F7U6RQUJ0)
+* **CafeClicks Chatbot:** [Open Workflow](https://karthik069.app.n8n.cloud/workflow/41mPufEMbcowN2vS)
+
+> **Note:** Both workflows use `models/gemini-3.5-flash-lite` via **n8n Gateway Credits** (no API key stored in JSON) and are currently saved as drafts ready to publish.

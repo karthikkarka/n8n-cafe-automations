@@ -1,14 +1,14 @@
-﻿{
-  "id": "WhuBlcK185xbMUXP",
+{
+  "id": "z3OC8IsgnxKc9alh",
   "name": "New dish photo check",
   "active": false,
   "isArchived": false,
-  "versionId": "9f2c5a4e-d1eb-4b21-a45b-6e07681bec5d",
+  "versionId": "af5b5bb2-4a87-4b75-97d4-31f316d83ab1",
   "activeVersionId": null,
   "triggerCount": 0,
   "nodeCount": 13,
-  "createdAt": "2026-10-25T07:52:28.557Z",
-  "updatedAt": "2026-10-25T07:52:52.554Z",
+  "createdAt": "2026-12-20T04:04:47.122Z",
+  "updatedAt": "2026-12-20T04:04:47.122Z",
   "settings": {
     "executionOrder": "v1",
     "availableInMCP": true
@@ -193,7 +193,7 @@
         "responseMode": "lastNode",
         "options": {}
       },
-      "webhookId": "cc1dc3cd-ef6d-4d0b-84ca-fa6f447c4439"
+      "webhookId": "f554c70c-5fb1-4f6c-b1e0-d4759a24cd3c"
     },
     {
       "id": "1e241377-df43-4e19-b359-0df9c6d712c2",
@@ -385,8 +385,8 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
-          "name": "Google Sheets account 2"
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
         }
       }
     },
@@ -418,8 +418,8 @@
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "YOUR_GOOGLE_SHEETS_CREDENTIAL_ID",
-          "name": "Google Sheets account 2"
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
         }
       }
     },
@@ -560,5 +560,6 @@
   "meta": {
     "aiBuilderAssisted": true,
     "builderVariant": "mcp"
-  }
+  },
+  "description": "13-node cafe dish intake and Google Sheets photography scheduling workflow. Rebuilt cleanly on karthik069.app.n8n.cloud after old cloud deletion; left as draft for review."
 }
